@@ -16,8 +16,14 @@ namespace Game.Editor
             var path = Arg("-customBuildPath") ?? $"Builds/{target}/Game";
 
             // game-ci passes these from its `versioning` / `androidExportType` inputs.
-            if (Arg("-buildVersion") is { } version) PlayerSettings.bundleVersion = version;
-            if (int.TryParse(Arg("-androidVersionCode"), out var code)) PlayerSettings.Android.bundleVersionCode = code;
+            // "none" / 0 mean versioning is off: keep what Player Settings has.
+            if (Arg("-buildVersion") is { } version && version != "none")
+            {
+                PlayerSettings.bundleVersion = version;
+                PlayerSettings.iOS.buildNumber = version; // TestFlight rejects a repeated build number
+            }
+            if (int.TryParse(Arg("-androidVersionCode"), out var code) && code > 0)
+                PlayerSettings.Android.bundleVersionCode = code;
             EditorUserBuildSettings.buildAppBundle = path.EndsWith(".aab");
 
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions

@@ -16,14 +16,27 @@ permissions:
   checks: write
 
 env:
-  # Personal license: UNITY_LICENSE (.ulf contents) + UNITY_EMAIL + UNITY_PASSWORD. Pro: UNITY_SERIAL instead of UNITY_LICENSE.
+  # Personal: UNITY_EMAIL + UNITY_PASSWORD. Pro/Plus: also UNITY_SERIAL. UNITY_LICENSE: Enterprise/Industry .ulf only.
   UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
   UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
   UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
   UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
 
 jobs:
+  # Secrets cannot be read in a job-level `if`, so this job tells the others whether Unity can activate.
+  license:
+    runs-on: ubuntu-latest
+    outputs:
+      ok: ${{ steps.check.outputs.ok }}
+    steps:
+      - id: check
+        run: |
+          if [ -n "$UNITY_EMAIL$UNITY_LICENSE" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"
+          else echo "::warning::Unity secrets not set, skipping Unity jobs. See README > CI."; fi
+
   test:
+    needs: license
+    if: needs.license.outputs.ok == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

@@ -55,8 +55,13 @@ Add to your git config (path for macOS Unity Hub installs):
 
 ## CI
 
-Add repository secrets: `UNITY_EMAIL`, `UNITY_PASSWORD`, and either `UNITY_LICENSE` (Personal, contents of the
-`.ulf` file) or `UNITY_SERIAL` (Pro). See [GameCI activation](https://game.ci/docs/github/activation).
+Add repository secrets for your Unity seat ([GameCI activation](https://game.ci/docs/github/activation)):
+
+- Personal (free): `UNITY_EMAIL` + `UNITY_PASSWORD`
+- Pro/Plus: `UNITY_EMAIL` + `UNITY_PASSWORD` + `UNITY_SERIAL`
+- Enterprise/Industry `.ulf`: `UNITY_LICENSE`
+
+Without secrets the Unity jobs are skipped with a warning, so a new repo starts green.
 
 - Every push/PR: EditMode + PlayMode tests.
 - Tag `v1.2.3` or run the workflow manually: Android `.aab` and iOS Xcode project as artifacts, versioned from the tag.

@@ -50,13 +50,15 @@ namespace Game.Editor
 
         static void SetupPlayer()
         {
-            PlayerSettings.companyName = "z9Studio";
+            // Only replace Unity's defaults, so re-running setup never overwrites a game's own ids.
+            if (PlayerSettings.companyName == "DefaultCompany") PlayerSettings.companyName = "z9Studio";
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.gcIncremental = true; // spreads GC over frames: fewer hitches
             foreach (var target in new[] { NamedBuildTarget.Android, NamedBuildTarget.iOS })
             {
                 PlayerSettings.SetScriptingBackend(target, ScriptingImplementation.IL2CPP);
-                PlayerSettings.SetApplicationIdentifier(target, "com.z9studio.game");
+                if (PlayerSettings.GetApplicationIdentifier(target).StartsWith("com.DefaultCompany"))
+                    PlayerSettings.SetApplicationIdentifier(target, "com.z9studio.game");
             }
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64; // Play Store requires 64-bit
 
